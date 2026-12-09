@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Movies{% endblock %}
+{% block content %}
+  <h1>Movies</h1>
+
+  <form class="search" method="get" action="{{ url_for('index') }}">
+    <input type="text" name="q" value="{{ q }}" placeholder="Search by title…">
+    <button type="submit">Search</button>
+    {% if q %}
+      <a class="button secondary" href="{{ url_for('index') }}">Clear</a>
+    {% endif %}
+  </form>
+
+  <div class="row">
+    <a class="button" href="{{ url_for('new') }}">+ Add movie</a>
+  </div>
+
+  {% if movies %}
+    <table>
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Director</th>
+          <th>Year</th>
+          <th>Genre</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for movie in movies %}
+          <tr>
+            <td><a href="{{ url_for('show', movie_id=movie.id) }}">{{ movie.title }}</a></td>
+            <td>{{ movie.director }}</td>
+            <td>{{ movie.year }}</td>
+            <td>{{ movie.genre }}</td>
+            <td>
+              <div class="actions">
+                <a class="button secondary" href="{{ url_for('edit', movie_id=movie.id) }}">Edit</a>
+                <form method="post" action="{{ url_for('delete', movie_id=movie.id) }}">
+                  <button type="submit" class="button danger"
+                          onclick="return confirm('Delete this movie?')">Delete</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="muted">
+      {% if q %}No movies match "{{ q }}".{% else %}No movies yet.{% endif %}
+    </p>
+  {% endif %}
+{% endblock %}
